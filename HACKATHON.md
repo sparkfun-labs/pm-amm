@@ -166,6 +166,7 @@ Pricing math with no chain dependency: `@pm-amm/sdk/math`
 | Every on-chain instruction: accounts, args, errors | [`doc/api-reference.md`](doc/api-reference.md) |
 | SDK quickstart for humans | [`packages/sdk/README.md`](packages/sdk/README.md) |
 | Burner wallets for your users | [`examples/burner-wallet/README.md`](examples/burner-wallet/README.md) |
+| A market on any public GitHub issue (the hackathon brief's own example) | [`examples/github-issue-market/README.md`](examples/github-issue-market/README.md) |
 | Bet vault design + payout examples | [`doc/bet-vault-v2.md`](doc/bet-vault-v2.md) |
 | Devnet ops (faucet internals, seeding, limits) | [`DEVNET.md`](DEVNET.md) |
 | Repo map, math invariants | [`llms.txt`](llms.txt), [`CLAUDE.md`](CLAUDE.md) |
