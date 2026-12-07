@@ -33,9 +33,17 @@ node index.cjs <issue-url> --days 7 --deposit 25 --send
 ```
 
 `--send` creates the market on **devnet**. It needs a devnet keypair
-(`WALLET=/path/to/keypair.json`, default `./devnet-wallet.json`), at least
-0.08 devnet SOL for rent and fees, and `--deposit` mUSDC of collateral. The
-quickstart example creates and funds a wallet for you.
+(`WALLET=/path/to/keypair.json`, default `./devnet-wallet.json`), roughly
+0.05 devnet SOL for the market's four new accounts plus fees (0.08 is
+comfortable), and `--deposit` mUSDC of collateral. The quickstart example
+creates and funds a wallet for you.
+
+A working implementation of this same idea — market creation, exact pm-AMM
+quotes, swaps, LP deposit with the `dC_t` accrual, evidence-based resolution
+and claims — is open source at
+[github.com/xShadowxIQ/deadline-markets](https://github.com/xShadowxIQ/deadline-markets)
+and runs on devnet at
+[xshadowxiq.github.io/deadline-markets](https://xshadowxiq.github.io/deadline-markets/).
 
 | Flag | Meaning |
 |---|---|
@@ -65,6 +73,12 @@ Apps should show the evidence *and* say this plainly.
 
 Note the GitHub API's unauthenticated limit (60 requests/hour/IP): cache or
 back off instead of retrying in a loop.
+
+## What this example does not do
+
+It creates the market and prints the evidence check; it does not resolve one.
+A full implementation (including resolution and claims) is in the linked
+open-source app.
 
 ## Known upstream limitation
 
