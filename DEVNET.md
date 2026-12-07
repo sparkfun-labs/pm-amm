@@ -280,5 +280,18 @@ authority) or `client.send.resolveMarket` / `client.flows.resolveGroup`.
   (1 SOL on 2026-09-28 ≈ 450 new-wallet claims).
 - **Devnet may be reset** by Solana Labs; if it happens, redeploy the program
   and recreate the mint (and update `NEXT_PUBLIC_USDC_MINT` + `tokens.ts`).
+- **`deposit_liquidity` can exceed Solana's per-transaction compute limit.**
+  Into a pool that already has liquidity, the instruction costs ~0.9M compute
+  units near 50% and more the further the price is from 50%; for some pools it
+  passes Solana's 1.4M cap and the transaction fails with
+  `exceeded CUs meter at BPF instruction` (occasionally
+  `ComputationalBudgetExceeded`). The first (bootstrap) deposit is much
+  cheaper and is unaffected, and trading is unaffected.
+  Measurements and the per-price-bucket breakdown: issue #12.
+  **What to do in a client:** treat it as a program-side limit you cannot fix
+  from the client — catch the failure, say it in plain language ("this pool
+  needs more compute than a Solana transaction allows; try a pool nearer 50%"),
+  and keep the rest of the app working. Do not surface the raw program error,
+  and do not retry blindly: the same instruction will fail the same way.
 - Same trust model as mainnet: centralized resolution, single-key authority,
   no third-party audit.
