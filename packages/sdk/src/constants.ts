@@ -14,8 +14,12 @@ export const METAPLEX_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybz
  *  in the program. */
 export const PROTOCOL_DAO = new PublicKey("4qXyczAr5DuBVaHUwmZT5Xt6hgQ6RwqBYcFGtrv8QEph");
 
-/** Swap fee in basis points (2%). Must match `SWAP_FEE_BPS` in the program. */
-export const SWAP_FEE_BPS = 200;
+/** Swap fee in basis points (2%). Must match `SWAP_FEE_BPS` in the program.
+ *
+ * Defined in `./math` so the standalone `@pm-amm/sdk/math` entry point can use
+ * it without pulling in the Solana dependencies; re-exported here for
+ * backwards compatibility. */
+export { SWAP_FEE_BPS } from "./math";
 
 /** Rent sysvar (still required by a few `init` instructions). */
 export const SYSVAR_RENT_PUBKEY = new PublicKey("SysvarRent111111111111111111111111111111111");

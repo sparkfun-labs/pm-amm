@@ -125,6 +125,131 @@ export function formatPrice(price: number): string {
   return `${(price * 100).toFixed(1)}%`;
 }
 
+/**
+ * Bounds on the curve parameter `u = (y - x) / L_eff`.
+ *
+ * Must match `Z_CLAMP_LO` / `Z_CLAMP_HI` in the program
+ * (`anchor/programs/pm_amm/src/pm_math.rs`).
+ */
+const Z_CLAMP_LO = -5.9;
+const Z_CLAMP_HI = 5.9;
+
+/**
+ * Protocol swap fee in basis points (2%).
+ *
+ * Must match `SWAP_FEE_BPS` in the program
+ * (`anchor/programs/pm_amm/src/instructions/swap.rs`). Duplicated here rather
+ * than imported so this module stays dependency-free (it is also published
+ * standalone at `@pm-amm/sdk/math`).
+ */
+export const SWAP_FEE_BPS = 200;
+
+/**
+ * Estimate what a user actually receives for a swap, net of the protocol's
+ * swap fee.
+ *
+ * `estimateSwapOutput` is a *gross* curve helper: it prices the trade before
+ * the program's 2% USDC-leg fee is taken, so a client that shows its result as
+ * "you receive" over-promises by the fee. This function applies the fee the
+ * way the program does and returns what the user ends up with:
+ *
+ * - **USDC in** (`usdcToYes` / `usdcToNo`): the fee is skimmed off the input,
+ *   so only `amountIn - fee` reaches the curve.
+ * - **USDC out** (`yesToUsdc` / `noToUsdc`): the curve output is gross and the
+ *   fee is skimmed off it, so the user receives `gross - fee`.
+ *
+ * `direction` uses the same names as the program's `SwapDirection`.
+ *
+ * Note the token -> USDC directions are NOT the USDC-in maths with the side
+ * reversed: the program moves the price for those ("new_z IS Phi_inv(P_new),
+ * use LUT directly"), while `estimateSwapOutput` only models the USDC-in
+ * directions. This function follows the program's mechanism.
+ */
+export function estimateSwapOutputNet(
+  reserveYes: number,
+  reserveNo: number,
+  lEff: number,
+  amountIn: number,
+  direction: "usdcToYes" | "usdcToNo" | "yesToUsdc" | "noToUsdc",
+  feeBps: number = SWAP_FEE_BPS,
+): { output: number; fee: number; priceAfter: number; priceImpact: number } {
+  const feeOf = (amount: number) => Math.floor((amount * feeBps) / 10_000);
+  const priceBefore = priceFromReserves(reserveYes, reserveNo, lEff);
+  const safeImpact = (after: number) =>
+    priceBefore > 0 ? Math.abs(after - priceBefore) / priceBefore : 0;
+
+  if (direction === "usdcToYes" || direction === "usdcToNo") {
+    // Fee comes off the input; only the net amount reaches the curve.
+    const feeIn = feeOf(amountIn);
+    const gross = estimateSwapOutput(
+      reserveYes,
+      reserveNo,
+      lEff,
+      amountIn - feeIn,
+      direction === "usdcToYes" ? "yes" : "no",
+    );
+    return {
+      output: gross.output,
+      fee: feeIn,
+      priceAfter: gross.priceAfter,
+      priceImpact: gross.priceImpact,
+    };
+  }
+
+  // USDC out: the curve output is gross, the fee comes off the output.
+  const { gross, xNew, yNew } = grossUsdcOut(
+    reserveYes,
+    reserveNo,
+    lEff,
+    amountIn,
+    direction,
+  );
+  const feeOut = feeOf(gross);
+  const priceAfter = priceFromReserves(xNew, yNew, lEff);
+  return {
+    output: Math.max(0, gross - feeOut),
+    fee: feeOut,
+    priceAfter,
+    priceImpact: safeImpact(priceAfter),
+  };
+}
+
+/**
+ * Gross USDC output of a token -> USDC swap, using the price-identity
+ * mechanism the program implements.
+ *
+ * `u = (y - x) / L_eff` locates the pool on the curve, so selling YES tokens
+ * moves `u` down by `amountIn / L_eff` and selling NO tokens moves it up.
+ */
+function grossUsdcOut(
+  reserveYes: number,
+  reserveNo: number,
+  lEff: number,
+  amountIn: number,
+  direction: "yesToUsdc" | "noToUsdc",
+): { gross: number; xNew: number; yNew: number } {
+  const x = reserveYes;
+  const y = reserveNo;
+  // Key identity: selling YES moves (y - x) down, selling NO moves it up.
+  //
+  // The program clamps `z` and rebuilds the reserves from it DIRECTLY:
+  // "new_z IS Phi_inv(P_new), use LUT directly - avoids expensive
+  // Phi(z) -> Phi_inv(Phi(z)) round-trip that blows CU budget"
+  // (anchor/programs/pm_amm/src/pm_math.rs). The Python oracle takes the
+  // round-trip through the price instead, which costs a little precision, so
+  // this follows the program.
+  const z = direction === "yesToUsdc" ? (y - x - amountIn) / lEff : (y - x + amountIn) / lEff;
+  const clamped = Math.max(Z_CLAMP_LO, Math.min(Z_CLAMP_HI, z));
+  const phiU = phi(clamped);
+  const xNew = lEff * (clamped * capitalPhi(clamped) + phiU - clamped);
+  const yNew = lEff * (clamped * capitalPhi(clamped) + phiU);
+  return {
+    gross: direction === "yesToUsdc" ? y - yNew : x - xNew,
+    xNew,
+    yNew,
+  };
+}
+
 /** Estimate swap output (client-side, for preview) */
 export function estimateSwapOutput(
   reserveYes: number,

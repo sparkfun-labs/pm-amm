@@ -66,6 +66,9 @@ jobs:
       - name: Build SDK
         run: pnpm --filter @pm-amm/sdk build
 
+      - name: SDK math checks
+        run: pnpm --filter @pm-amm/sdk test:math
+
       - name: Type-check
         working-directory: app
         run: pnpm tsc --noEmit
