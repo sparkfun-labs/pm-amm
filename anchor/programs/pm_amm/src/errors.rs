@@ -117,4 +117,11 @@ pub enum PmAmmError {
     InvalidVoidGrace,
     #[msg("Void grace period has not elapsed yet")]
     VoidTooEarly,
+    // ----- close_market -----
+    #[msg("Market still has winning tokens or LP claims outstanding")]
+    MarketHasOpenClaims,
+    #[msg("Remaining accounts must be every LP position of the market, sorted by address")]
+    InvalidLpPositions,
+    #[msg("A market attached to a group cannot be closed")]
+    GroupLegNotClosable,
 }

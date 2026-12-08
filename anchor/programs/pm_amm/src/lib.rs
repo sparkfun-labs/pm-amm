@@ -116,6 +116,15 @@ pub mod pm_amm {
         instructions::claim_winnings::handler(ctx, amount)
     }
 
+    /// Close a resolved market once every claim on it is settled (winning
+    /// supply 0, no LP position with anything left to claim). Authority-only.
+    /// Sweeps the vault's leftover collateral to `collateral_destination` and
+    /// returns the Market + vault rent to `recipient`. Remaining accounts:
+    /// every LpPosition of the market, sorted by address.
+    pub fn close_market(ctx: Context<CloseMarket>) -> Result<()> {
+        instructions::close_market::handler(ctx)
+    }
+
     // ========================================================================
     // Multi-outcome group market (EXTENSION over the Paradigm paper)
     // ========================================================================

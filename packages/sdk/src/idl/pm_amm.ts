@@ -1045,6 +1045,71 @@ export type PmAmm = {
       ]
     },
     {
+      "name": "closeMarket",
+      "docs": [
+        "Close a resolved market once every claim on it is settled (winning",
+        "supply 0, no LP position with anything left to claim). Authority-only.",
+        "Sweeps the vault's leftover collateral to `collateral_destination` and",
+        "returns the Market + vault rent to `recipient`. Remaining accounts:",
+        "every LpPosition of the market, sorted by address."
+      ],
+      "discriminator": [
+        88,
+        154,
+        248,
+        186,
+        48,
+        14,
+        123,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "yesMint",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "noMint",
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "collateralDestination",
+          "docs": [
+            "Receives the collateral left in the vault."
+          ],
+          "writable": true
+        },
+        {
+          "name": "recipient",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "depositLiquidity",
       "docs": [
         "Deposit USDC as liquidity. First deposit bootstraps L_0 at 50/50 price.",
@@ -2447,7 +2512,8 @@ export type PmAmm = {
         {
           "name": "payer",
           "docs": [
-            "Permissionless caller — pays the rent for the new Market/mints/vault."
+            "Permissionless caller — pays the rent for the new Market/mints/vault.",
+            "Gets no authority over the market (see `market.authority` below)."
           ],
           "writable": true,
           "signer": true
@@ -4608,6 +4674,21 @@ export type PmAmm = {
       "code": 6054,
       "name": "voidTooEarly",
       "msg": "Void grace period has not elapsed yet"
+    },
+    {
+      "code": 6055,
+      "name": "marketHasOpenClaims",
+      "msg": "Market still has winning tokens or LP claims outstanding"
+    },
+    {
+      "code": 6056,
+      "name": "invalidLpPositions",
+      "msg": "Remaining accounts must be every LP position of the market, sorted by address"
+    },
+    {
+      "code": 6057,
+      "name": "groupLegNotClosable",
+      "msg": "A market attached to a group cannot be closed"
     }
   ],
   "types": [
