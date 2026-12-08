@@ -11,6 +11,7 @@ use anchor_spl::metadata::mpl_token_metadata::types::DataV2;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
 use crate::errors::PmAmmError;
+use crate::events::MarketInitialized;
 use crate::state::Market;
 
 pub const YES_MINT_SEED: &[u8] = b"yes_mint";
@@ -212,6 +213,11 @@ pub fn handler(
         String::new(),
         signer_seeds,
     )?;
+
+    emit!(MarketInitialized::from_market(
+        ctx.accounts.market.key(),
+        &ctx.accounts.market
+    ));
 
     Ok(())
 }

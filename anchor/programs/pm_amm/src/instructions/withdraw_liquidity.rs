@@ -6,6 +6,7 @@ use fixed::types::I80F48;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::LiquidityWithdrawn;
 use crate::state::{LpPosition, Market};
 
 #[derive(Accounts)]
@@ -182,6 +183,18 @@ pub fn handler(ctx: Context<WithdrawLiquidity>, shares_to_burn: u128) -> Result<
             no_u64,
         )?;
     }
+
+    let market = &ctx.accounts.market;
+    emit!(LiquidityWithdrawn {
+        market: market.key(),
+        owner: ctx.accounts.signer.key(),
+        shares: shares_to_burn,
+        yes_amount: yes_u64,
+        no_amount: no_u64,
+        total_lp_shares: market.total_lp_shares,
+        reserve_yes: market.reserve_yes,
+        reserve_no: market.reserve_no,
+    });
 
     // Close LP position if fully withdrawn — reclaim rent to signer
     if ctx.accounts.lp_position.shares == 0 {

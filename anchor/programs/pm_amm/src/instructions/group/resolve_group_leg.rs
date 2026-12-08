@@ -13,6 +13,7 @@ use anchor_lang::prelude::*;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::MarketResolved;
 use crate::state::{GroupMarket, Market, Side, NO_WINNING_LEG};
 
 #[derive(Accounts)]
@@ -65,5 +66,9 @@ pub fn handler(ctx: Context<ResolveGroupLeg>, leg_index: u8) -> Result<()> {
     market.set_winning_side(side);
 
     msg!("Group leg {} resolved with side={:?}", leg_index, side);
+    emit!(MarketResolved {
+        market: market.key(),
+        winning_side: side,
+    });
     Ok(())
 }

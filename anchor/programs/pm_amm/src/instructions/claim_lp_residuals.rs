@@ -8,6 +8,7 @@ use fixed::types::I80F48;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::LpResidualsClaimed;
 use crate::state::{LpPosition, Market};
 
 #[derive(Accounts)]
@@ -129,6 +130,12 @@ pub fn handler(ctx: Context<ClaimLpResiduals>) -> Result<()> {
     }
 
     msg!("Claimed: yes={}, no={}", yes_u64, no_u64);
+    emit!(LpResidualsClaimed {
+        market: ctx.accounts.market.key(),
+        owner: ctx.accounts.signer.key(),
+        yes_amount: yes_u64,
+        no_amount: no_u64,
+    });
 
     Ok(())
 }

@@ -2441,7 +2441,8 @@
         {
           "name": "payer",
           "docs": [
-            "Permissionless caller — pays the rent for the new Market/mints/vault."
+            "Permissionless caller — pays the rent for the new Market/mints/vault.",
+            "Gets no authority over the market (see `market.authority` below)."
           ],
           "writable": true,
           "signer": true
@@ -4325,6 +4326,110 @@
         221,
         54
       ]
+    },
+    {
+      "name": "LiquidityDeposited",
+      "discriminator": [
+        218,
+        155,
+        74,
+        193,
+        59,
+        66,
+        94,
+        122
+      ]
+    },
+    {
+      "name": "LiquidityWithdrawn",
+      "discriminator": [
+        240,
+        120,
+        73,
+        139,
+        154,
+        31,
+        218,
+        68
+      ]
+    },
+    {
+      "name": "LpResidualsClaimed",
+      "discriminator": [
+        253,
+        3,
+        81,
+        109,
+        110,
+        148,
+        8,
+        209
+      ]
+    },
+    {
+      "name": "MarketInitialized",
+      "discriminator": [
+        134,
+        160,
+        122,
+        87,
+        50,
+        3,
+        255,
+        81
+      ]
+    },
+    {
+      "name": "MarketResolved",
+      "discriminator": [
+        89,
+        67,
+        230,
+        95,
+        143,
+        106,
+        199,
+        202
+      ]
+    },
+    {
+      "name": "PairRedeemed",
+      "discriminator": [
+        64,
+        174,
+        48,
+        224,
+        13,
+        192,
+        139,
+        204
+      ]
+    },
+    {
+      "name": "Swapped",
+      "discriminator": [
+        217,
+        52,
+        52,
+        83,
+        147,
+        135,
+        96,
+        109
+      ]
+    },
+    {
+      "name": "WinningsClaimed",
+      "discriminator": [
+        187,
+        184,
+        29,
+        196,
+        54,
+        117,
+        70,
+        150
+      ]
     }
   ],
   "errors": [
@@ -5269,6 +5374,105 @@
       }
     },
     {
+      "name": "LiquidityDeposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "Collateral moved into the market vault."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "LP shares minted to `owner`."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "excess_yes",
+            "docs": [
+              "Entry-side surplus credited to the position (minted on claim/withdraw)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "excess_no",
+            "type": "u64"
+          },
+          {
+            "name": "total_lp_shares",
+            "type": "u128"
+          },
+          {
+            "name": "reserve_yes",
+            "type": "u128"
+          },
+          {
+            "name": "reserve_no",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LiquidityWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "LP shares burned."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "yes_amount",
+            "docs": [
+              "YES / NO minted to `owner` by this withdrawal (everything it paid out)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "no_amount",
+            "type": "u64"
+          },
+          {
+            "name": "total_lp_shares",
+            "type": "u128"
+          },
+          {
+            "name": "reserve_yes",
+            "type": "u128"
+          },
+          {
+            "name": "reserve_no",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
       "name": "LpPosition",
       "type": {
         "kind": "struct",
@@ -5312,6 +5516,30 @@
           },
           {
             "name": "excess_no",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LpResidualsClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_amount",
+            "type": "u64"
+          },
+          {
+            "name": "no_amount",
             "type": "u64"
           }
         ]
@@ -5431,6 +5659,107 @@
       }
     },
     {
+      "name": "MarketInitialized",
+      "docs": [
+        "A new binary market exists (`initialize_market` and every vault launch)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "collateral_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "initial_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "group",
+            "docs": [
+              "GroupMarket the market is a leg of, `Pubkey::default()` if standalone."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketResolved",
+      "docs": [
+        "Emitted by every path that resolves a market (`resolve_market`,",
+        "`resolve_group_leg`, `resolve_bet_vault`)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "winning_side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PairRedeemed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "YES + NO pairs burned = collateral paid out."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "Side",
       "type": {
         "kind": "enum",
@@ -5469,6 +5798,100 @@
           },
           {
             "name": "NoToYes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Swapped",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "trader",
+            "docs": [
+              "Signer of the swap (a PDA when the swap is a CPI from another program)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "direction",
+            "type": {
+              "defined": {
+                "name": "SwapDirection"
+              }
+            }
+          },
+          {
+            "name": "amount_in",
+            "docs": [
+              "`amount_in` as passed (USDC-in: gross, fee included)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "amount_out",
+            "docs": [
+              "Tokens or collateral received by the trader, net of the fee."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "docs": [
+              "Total swap fee in collateral (DAO + creator halves; 0 for YES<->NO).",
+              "A creator swapping without `creator_usdc` keeps the creator half."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "reserve_yes",
+            "type": "u128"
+          },
+          {
+            "name": "reserve_no",
+            "type": "u128"
+          },
+          {
+            "name": "price_yes",
+            "docs": [
+              "YES price after the trade."
+            ],
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WinningsClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout",
+            "docs": [
+              "Winning tokens burned = collateral paid out (1:1)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "losing_burned",
+            "docs": [
+              "Losing tokens burned (worth 0)."
+            ],
+            "type": "u64"
           }
         ]
       }

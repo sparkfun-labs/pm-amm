@@ -6,6 +6,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Burn, Mint, Token, TokenAccount, Transfer};
 
 use crate::errors::PmAmmError;
+use crate::events::PairRedeemed;
 use crate::state::Market;
 
 #[derive(Accounts)]
@@ -109,6 +110,11 @@ pub fn handler(ctx: Context<RedeemPair>, amount: u64) -> Result<()> {
     )?;
 
     msg!("Redeemed {} pairs for {} USDC", amount, amount);
+    emit!(PairRedeemed {
+        market: ctx.accounts.market.key(),
+        owner: ctx.accounts.signer.key(),
+        amount,
+    });
 
     Ok(())
 }

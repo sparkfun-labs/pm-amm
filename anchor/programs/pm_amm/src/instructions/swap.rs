@@ -16,6 +16,7 @@ use fixed::types::I80F48;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::Swapped;
 use crate::pm_math::{self, SwapSide};
 use crate::state::Market;
 
@@ -136,6 +137,8 @@ pub fn handler(
     // --- Phase 1: compute + update market ---
     let output_u64: u64;
     let fee_out: u64;
+    let user_receives: u64;
+    let price_yes: u128;
     let market_id_bytes: [u8; 8];
     let bump: u8;
     {
@@ -167,7 +170,7 @@ pub fn handler(
         } else {
             0
         };
-        let user_receives = output_u64.saturating_sub(fee_out);
+        user_receives = output_u64.saturating_sub(fee_out);
         require!(user_receives >= min_output, PmAmmError::SlippageExceeded);
 
         // USDC-out: the vault must cover the FULL gross output (user net + fee).
@@ -231,6 +234,7 @@ pub fn handler(
         bump = market.bump;
         market.set_reserve_yes_fixed(result.x_new);
         market.set_reserve_no_fixed(result.y_new);
+        price_yes = result.price_new.to_bits() as u128;
     }
 
     // --- Phase 2: CPI ---
@@ -452,6 +456,19 @@ pub fn handler(
             )?;
         }
     }
+
+    let market = &ctx.accounts.market;
+    emit!(Swapped {
+        market: market.key(),
+        trader: ctx.accounts.signer.key(),
+        direction,
+        amount_in,
+        amount_out: user_receives,
+        fee: total_fee,
+        reserve_yes: market.reserve_yes,
+        reserve_no: market.reserve_no,
+        price_yes,
+    });
 
     Ok(())
 }

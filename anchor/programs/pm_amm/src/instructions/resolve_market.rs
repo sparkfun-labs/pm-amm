@@ -5,6 +5,7 @@ use anchor_lang::prelude::*;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::MarketResolved;
 use crate::state::{Market, Side};
 
 #[derive(Accounts)]
@@ -46,6 +47,10 @@ pub fn handler(ctx: Context<ResolveMarket>, winning_side: Side) -> Result<()> {
         market.market_id,
         winning_side
     );
+    emit!(MarketResolved {
+        market: market.key(),
+        winning_side,
+    });
 
     Ok(())
 }

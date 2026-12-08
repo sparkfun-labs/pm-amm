@@ -23,6 +23,7 @@
 
 pub mod accrual;
 pub mod errors;
+pub mod events;
 pub mod instructions;
 pub mod lut;
 pub mod pm_math;

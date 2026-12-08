@@ -16,6 +16,7 @@ use fixed::types::I80F48;
 
 use super::bet_vault_seeds;
 use crate::errors::PmAmmError;
+use crate::events::MarketInitialized;
 use crate::instructions::initialize_market::{NO_MINT_SEED, VAULT_SEED, YES_MINT_SEED};
 use crate::instructions::vault::launch_vault_market::{create_token_metadata, truncate_str};
 use crate::pm_math;
@@ -134,6 +135,10 @@ pub fn handler(mut ctx: Context<LaunchBetVault>, market_id: u64) -> Result<()> {
         bootstrap_liquidity(&mut ctx, now, price_bps, lp_amount)?;
     }
     create_metadata(&ctx)?;
+    emit!(MarketInitialized::from_market(
+        ctx.accounts.market.key(),
+        &ctx.accounts.market
+    ));
 
     let bet_vault_key = ctx.accounts.bet_vault.key();
     let v = &mut ctx.accounts.bet_vault;

@@ -6,6 +6,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Burn, CloseAccount, Mint, Token, TokenAccount, Transfer};
 
 use crate::errors::PmAmmError;
+use crate::events::WinningsClaimed;
 use crate::state::Market;
 
 #[derive(Accounts)]
@@ -190,6 +191,12 @@ pub fn handler(ctx: Context<ClaimWinnings>, _amount: u64) -> Result<()> {
         payout,
         losing_balance
     );
+    emit!(WinningsClaimed {
+        market: ctx.accounts.market.key(),
+        owner: ctx.accounts.signer.key(),
+        payout,
+        losing_burned: losing_balance,
+    });
 
     Ok(())
 }

@@ -6,6 +6,7 @@ use fixed::types::I80F48;
 
 use crate::accrual;
 use crate::errors::PmAmmError;
+use crate::events::LiquidityDeposited;
 use crate::pm_math;
 use crate::state::{deposit_excess, shares_for_l_zero_increment, LpPosition, Market};
 
@@ -187,6 +188,19 @@ pub fn handler(ctx: Context<DepositLiquidity>, amount: u64) -> Result<()> {
     lp.shares = (old_shares + new_shares).to_bits() as u128;
     lp.collateral_deposited = lp.collateral_deposited.saturating_add(amount);
     lp.credit_excess(&mut ctx.accounts.market, excess_yes, excess_no);
+
+    let market = &ctx.accounts.market;
+    emit!(LiquidityDeposited {
+        market: market.key(),
+        owner: ctx.accounts.signer.key(),
+        amount,
+        shares: new_shares.to_bits() as u128,
+        excess_yes,
+        excess_no,
+        total_lp_shares: market.total_lp_shares,
+        reserve_yes: market.reserve_yes,
+        reserve_no: market.reserve_no,
+    });
 
     Ok(())
 }

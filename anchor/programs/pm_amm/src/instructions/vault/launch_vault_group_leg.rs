@@ -18,6 +18,7 @@ use anchor_spl::metadata::mpl_token_metadata::types::DataV2;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
 use crate::errors::PmAmmError;
+use crate::events::MarketInitialized;
 use crate::instructions::initialize_market::{NO_MINT_SEED, VAULT_SEED, YES_MINT_SEED};
 use crate::state::{CommitmentVaultGroup, GroupMarket, Market};
 
@@ -213,6 +214,10 @@ pub fn handler(ctx: Context<LaunchVaultGroupLeg>, leg_index: u8, market_id: u64)
     group.total_seeded_bps = group.total_seeded_bps.saturating_add(clamped_bps as u32);
 
     vault.legs_launched = vault.legs_launched.saturating_add(1);
+    emit!(MarketInitialized::from_market(
+        market_key,
+        &ctx.accounts.market
+    ));
 
     msg!(
         "VaultGroup {} leg {} launched: market={} bps={} ({}/{} legs launched)",

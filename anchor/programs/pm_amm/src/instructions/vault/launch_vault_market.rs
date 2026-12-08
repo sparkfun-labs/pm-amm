@@ -24,6 +24,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 use fixed::types::I80F48;
 
 use crate::errors::PmAmmError;
+use crate::events::MarketInitialized;
 use crate::instructions::initialize_market::{NO_MINT_SEED, VAULT_SEED, YES_MINT_SEED};
 use crate::instructions::vault::VAULT_COLLATERAL_SEED;
 use crate::pm_math;
@@ -216,6 +217,11 @@ pub fn handler(ctx: Context<LaunchVaultMarket>, market_id: u64) -> Result<()> {
         String::new(),
         signer_seeds,
     )?;
+
+    emit!(MarketInitialized::from_market(
+        ctx.accounts.market.key(),
+        &ctx.accounts.market
+    ));
 
     // Mark the vault as launched and record the market pubkey + price.
     vault.launched = true;
