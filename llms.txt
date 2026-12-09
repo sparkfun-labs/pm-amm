@@ -42,7 +42,7 @@ Read `CLAUDE.md` first for the canonical project state (deployments, sprint hist
 ## TypeScript SDK — `@pm-amm/sdk` (`packages/sdk/src/`)
 Framework-agnostic; wraps all 34 instructions + PDAs + typed reads + math. The front consumes it. Build with tsup (ESM+CJS+d.ts); peer-deps on `@anchor-lang/core` / `@solana/web3.js` / `@solana/spl-token`.
 - [client.ts](packages/sdk/src/client.ts): `PmAmmClient` (`readOnly` / `withWallet`) — one Program override, helper PDAs, typed `fetch*` reads, and `ix` / `send` / `flows` namespaces.
-- [math.ts](packages/sdk/src/math.ts): float64 port of the on-chain math (sub-export `@pm-amm/sdk/math`) — `estimateSwapOutput`, `poolValue`, `priceFromReserves`, `formatUsdc`, etc.
+- [math.ts](packages/sdk/src/math.ts): float64 port of the on-chain math (sub-export `@pm-amm/sdk/math`) — `estimateSwapOutput` (pre-fee), `estimateSwapOutputNet` (fee-aware: what the user actually receives), `poolValue`, `priceFromReserves`, `formatUsdc`, etc.
 - [pda.ts](packages/sdk/src/pda.ts): pure `derive*(programId, …)` for every PDA.
 - [constants.ts](packages/sdk/src/constants.ts): `PROTOCOL_DAO`, `SWAP_FEE_BPS`, Metaplex id, CU budgets, seeds, solscan helpers.
 - [ix/](packages/sdk/src/ix/): instruction builders — `market.ts`, `group.ts`, `vault.ts`, `vaultGroup.ts` (each returns a `TransactionInstruction`).
