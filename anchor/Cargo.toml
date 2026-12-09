@@ -4,9 +4,18 @@ members = [
 ]
 resolver = "2"
 
-# Pin transitive deps that require edition2024 (Solana platform-tools v1.51 = rustc 1.84)
+# Pin transitive deps that require edition2024 (Solana platform-tools v1.51 = rustc 1.84).
+#
+# `block-buffer` used to be declared here as a workspace dependency, but no
+# member inherits it (`block-buffer.workspace = true` appears nowhere in the
+# tree), so cargo's `unused_workspace_dependencies` lint reports it and
+# `cargo clippy -- -D warnings` turns that manifest lint into an error. An
+# unused workspace dependency does not affect resolution, so the declaration
+# was inert.
+#
+# If a member is meant to inherit the pin, add
+# `block-buffer = { workspace = true }` to that member instead.'
 [workspace.dependencies]
-block-buffer = ">=0.10, <0.12"
 
 [profile.release]
 overflow-checks = true
