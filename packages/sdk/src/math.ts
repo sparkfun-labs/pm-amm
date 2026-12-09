@@ -197,13 +197,7 @@ export function estimateSwapOutputNet(
   }
 
   // USDC out: the curve output is gross, the fee comes off the output.
-  const { gross, xNew, yNew } = grossUsdcOut(
-    reserveYes,
-    reserveNo,
-    lEff,
-    amountIn,
-    direction,
-  );
+  const { gross, xNew, yNew } = grossUsdcOut(reserveYes, reserveNo, lEff, amountIn, direction);
   const feeOut = feeOf(gross);
   const priceAfter = priceFromReserves(xNew, yNew, lEff);
   return {
