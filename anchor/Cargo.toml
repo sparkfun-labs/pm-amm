@@ -8,6 +8,15 @@ resolver = "2"
 [workspace.dependencies]
 block-buffer = ">=0.10, <0.12"
 
+# `cargo clippy -- -D warnings` treats cargo's manifest lints as errors, and
+# `unused_workspace_dependencies` fires on the `block-buffer` pin above: no
+# member inherits it, so cargo reports it as unused. The pin is kept (it
+# documents the version constraint the workspace wants), but the lint is
+# allowed so the lint gate stays about code warnings rather than about the
+# manifest.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+
 [profile.release]
 overflow-checks = true
 lto = "fat"
