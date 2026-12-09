@@ -280,8 +280,13 @@ The vault PDA is `market.authority` of the launched market: it collects the crea
 ```ts
 const lEff = i80f48ToNumber(m.lZero) * Math.sqrt(Math.max(m.endTs.toNumber() - nowSecs, 1));
 const price = priceFromReserves(i80f48ToNumber(m.reserveYes), i80f48ToNumber(m.reserveNo), lEff);
-// minOutput for a USDC->YES buy of `amountIn` raw units, 1% slippage (fee-aware):
-const { output } = estimateSwapOutput(x, y, lEff, amountIn * 0.98, "yes");  const minOut = Math.floor(output * 0.99);
+// minOutput for a USDC->YES buy of `amountIn` raw units, 1% slippage (fee-aware).
+// `estimateSwapOutputNet` applies the 2% swap fee itself - use it unless you
+// specifically want the raw curve output:
+//   const { output } = estimateSwapOutputNet(x, y, lEff, amountIn, "yes");  const minOut = Math.floor(output * 0.99);
+// The raw helper is pre-fee, so a client showing its `output` as "you receive"
+// over-promises by the 2% swap fee - apply it by hand if you use it directly:
+//   const { output } = estimateSwapOutput(x, y, lEff, amountIn * 0.98, "yes");  const minOut = Math.floor(output * 0.99);
 ```
 
 ## Limits enforced on-chain
@@ -295,7 +300,8 @@ i80f48ToNumber(raw): number                 // Q64.64 BN/bigint -> number (preci
 phi(z) / capitalPhi(z) / phiInv(p): number  // normal pdf / cdf / inverse-cdf
 priceFromReserves(x, y, lEff): number       // P = Phi((y-x)/lEff)
 poolValue(price, lEff): number              // V(P) = lEff * phi(Phi^-1(P))
-estimateSwapOutput(reserveYes, reserveNo, lEff, amountIn, side: "yes"|"no"): { output, priceAfter, priceImpact }
+estimateSwapOutput(reserveYes, reserveNo, lEff, amountIn, side: "yes"|"no"): { output, priceAfter, priceImpact }   // pre-fee: `output` is the raw curve output
+estimateSwapOutputNet(reserveYes, reserveNo, lEff, amountIn, side: "yes"|"no"): { output, priceAfter, priceImpact, fee }   // fee-aware: `output` is what the user receives
 expectedDailyLvr(price, lEff, remainingSecs): number
 expectedTerminalWealth(deposited): number
 simulateLpDeposit(amount, price, lEff, totalShares, remainingSecs, lZero): { newShares, poolSharePct, newPoolValue, estDailyYield }
